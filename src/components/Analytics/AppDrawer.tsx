@@ -26,9 +26,13 @@ function Block({ title, children }: Readonly<{ title: string; children: React.Re
 export default function AppDrawer({ appId, onClose }: Readonly<{ appId: string | null; onClose: () => void }>) {
 	const id = useId();
 	const router = useRouter();
-	const [data, setData] = useState<AppSummary | null>(null);
-	const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
+	const [result, setResult] = useState<{ id: string; data: AppSummary | null } | null>(null);
 	const [showPost, setShowPost] = useState(false);
+	const [postFor, setPostFor] = useState(appId);
+	if (postFor !== appId) {
+		setPostFor(appId);
+		setShowPost(false);
+	}
 	const closeRef = useRef<HTMLButtonElement>(null);
 	const panelRef = useRef<HTMLDivElement>(null);
 	const returnTo = useRef<HTMLElement | null>(null);
@@ -37,15 +41,9 @@ export default function AppDrawer({ appId, onClose }: Readonly<{ appId: string |
 	useEffect(() => {
 		if (!appId) return;
 		let live = true;
-		setState('loading');
-		setShowPost(false);
 		getApplicationSummaryAction(appId)
-			.then((s) => {
-				if (!live) return;
-				setData(s);
-				setState(s ? 'idle' : 'error');
-			})
-			.catch(() => live && setState('error'));
+			.then((s) => live && setResult({ id: appId, data: s }))
+			.catch(() => live && setResult({ id: appId, data: null }));
 		return () => {
 			live = false;
 		};
@@ -82,7 +80,9 @@ export default function AppDrawer({ appId, onClose }: Readonly<{ appId: string |
 	}, [open, onClose]);
 
 	if (!open) return null;
-	const d = data && data.id === appId ? data : null;
+	const loaded = result !== null && result.id === appId;
+	const d = loaded ? result.data : null;
+	const state: 'idle' | 'loading' | 'error' = !appId ? 'idle' : !loaded ? 'loading' : d ? 'idle' : 'error';
 	const title = d ? d.jobTitle || 'Untitled job' : 'Role';
 
 	return (

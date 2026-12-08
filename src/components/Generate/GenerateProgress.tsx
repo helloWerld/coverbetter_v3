@@ -23,20 +23,16 @@ const CEILING = 90;
  * The bar tells the user the work is moving. It does not measure real progress.
  */
 export default function GenerateProgress({ done, fit = false }: Readonly<{ done: boolean; fit?: boolean }>) {
-	const [pct, setPct] = useState(0);
+	const [elapsed, setElapsed] = useState(0);
 
 	useEffect(() => {
-		if (done) {
-			setPct(100);
-			return;
-		}
+		if (done) return;
 		const start = Date.now();
-		const id = setInterval(() => {
-			const t = Date.now() - start;
-			setPct(CEILING * (1 - Math.exp(-t / TIME_CONSTANT_MS)));
-		}, 200);
+		const id = setInterval(() => setElapsed(Date.now() - start), 200);
 		return () => clearInterval(id);
 	}, [done]);
+
+	const pct = done ? 100 : CEILING * (1 - Math.exp(-elapsed / TIME_CONSTANT_MS));
 
 	const steps = fit ? FIT_STEPS : STEPS;
 	const step = steps.find((s) => pct < s.upTo) ?? steps[steps.length - 1];

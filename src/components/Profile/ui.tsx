@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { Lens } from './lenses';
 import { useProfileApi } from './store';
 
@@ -208,9 +208,11 @@ export function ItemCard<T>({
 	const [open, setOpen] = useState(() => api.isFresh(id));
 	const bodyId = `${id}-body`;
 	const req = api.focusRequest;
-	useEffect(() => {
+	const [seenReq, setSeenReq] = useState<typeof req>(null);
+	if (req !== seenReq) {
+		setSeenReq(req);
 		if (req && req.id === id) setOpen(true);
-	}, [req, id]);
+	}
 	const unsure = api.isUnsure(id);
 	return (
 		<li id={id} className="scroll-mt-24 rounded-box border border-base-100/10 bg-base-300">

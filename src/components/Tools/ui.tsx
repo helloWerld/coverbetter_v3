@@ -1,7 +1,7 @@
 'use client';
 
 // Shared parts for the free tools. Every tool uses these, so all tools look and behave the same.
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 const INPUT =
 	'input input-bordered min-h-11 w-full border-base-100/20 bg-primary text-base text-base-100 placeholder:text-base-100/40 focus:border-neutral focus:outline-secondary';
@@ -243,6 +243,17 @@ export function Stat({ label, value, note }: Readonly<{ label: string; value: st
 	);
 }
 
+const noSubscription = () => () => {};
+
+/** False on the server and during hydration, true after. Use it to read browser-only values. */
+export function useHydrated(): boolean {
+	return useSyncExternalStore(
+		noSubscription,
+		() => true,
+		() => false,
+	);
+}
+
 /**
  * useState that also saves to localStorage on this device. Reads after the first render,
  * so the server HTML and the first browser render match. A blocked storage never breaks the tool.
@@ -250,16 +261,18 @@ export function Stat({ label, value, note }: Readonly<{ label: string; value: st
 export function useLocalState<T>(key: string, initial: T): [T, (v: T | ((prev: T) => T)) => void] {
 	const storageKey = `coverbetter-tools:${key}`;
 	const [value, setValue] = useState<T>(initial);
-	const [loaded, setLoaded] = useState(false);
-	useEffect(() => {
+	const hydrated = useHydrated();
+	const [loadedKey, setLoadedKey] = useState<string | null>(null);
+	if (hydrated && loadedKey !== storageKey) {
+		setLoadedKey(storageKey);
 		try {
 			const raw = window.localStorage.getItem(storageKey);
 			if (raw !== null) setValue(JSON.parse(raw) as T);
 		} catch {
 			// Storage blocked or bad JSON: keep the initial value.
 		}
-		setLoaded(true);
-	}, [storageKey]);
+	}
+	const loaded = loadedKey === storageKey;
 	useEffect(() => {
 		if (!loaded) return;
 		try {

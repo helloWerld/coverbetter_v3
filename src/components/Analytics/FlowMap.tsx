@@ -97,8 +97,10 @@ export default function FlowMap({
 	const layout = useMemo(() => flowLayout(nodes, links, width), [nodes, links, width]);
 	// When the zoomed map is narrower than the box, center it in the box.
 	const pad = Math.max(0, (view.width - layout.width * zoom) / 2);
-	padRef.current = pad;
-	mapW.current = layout.width;
+	useLayoutEffect(() => {
+		padRef.current = pad;
+		mapW.current = layout.width;
+	}, [pad, layout.width]);
 	// The box keeps the 100% size at every zoom. When zoomed out, the map fills the box height.
 	const baseH = Math.max(layout.height, MIN_H);
 	const height = Math.max(baseH, boxH / zoom);

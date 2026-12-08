@@ -45,11 +45,25 @@ export const browserFontIO: FontIO = {
 
 // ---------- HarfBuzz subsetting (CJK only) ----------
 
+/** A HarfBuzz wasm export. All arguments and results are numbers (pointers or ids). */
+type HbCall = (...args: number[]) => number;
+
 interface HbExports {
 	memory: WebAssembly.Memory;
 	malloc(n: number): number;
 	free(p: number): void;
-	[k: string]: any;
+	hb_blob_create: HbCall;
+	hb_blob_destroy: HbCall;
+	hb_blob_get_data: HbCall;
+	hb_blob_get_length: HbCall;
+	hb_face_create: HbCall;
+	hb_face_destroy: HbCall;
+	hb_face_reference_blob: HbCall;
+	hb_set_add: HbCall;
+	hb_subset_input_create_or_fail: HbCall;
+	hb_subset_input_destroy: HbCall;
+	hb_subset_input_unicode_set: HbCall;
+	hb_subset_or_fail: HbCall;
 }
 let hbPromise: Promise<HbExports> | null = null;
 function loadHb(io: FontIO): Promise<HbExports> {
@@ -73,7 +87,7 @@ export async function subsetFont(io: FontIO, bytes: Uint8Array, text: string): P
 	hb.hb_blob_destroy(blob);
 	const input = hb.hb_subset_input_create_or_fail();
 	const set = hb.hb_subset_input_unicode_set(input);
-	for (const ch of text) hb.hb_set_add(set, ch.codePointAt(0));
+	for (const ch of text) hb.hb_set_add(set, ch.codePointAt(0)!);
 	const sub = hb.hb_subset_or_fail(face, input);
 	hb.hb_subset_input_destroy(input);
 	const rb = hb.hb_face_reference_blob(sub);

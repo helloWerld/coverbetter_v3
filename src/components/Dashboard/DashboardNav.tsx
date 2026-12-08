@@ -49,7 +49,11 @@ export default function DashboardNav({ isAdmin = false }: Readonly<{ isAdmin?: b
 	const [open, setOpen] = useState(false);
 
 	// Close the mobile menu after a navigation.
-	useEffect(() => setOpen(false), [pathname]);
+	const [menuPath, setMenuPath] = useState(pathname);
+	if (menuPath !== pathname) {
+		setMenuPath(pathname);
+		setOpen(false);
+	}
 
 	// Close the mobile menu with Escape.
 	useEffect(() => {

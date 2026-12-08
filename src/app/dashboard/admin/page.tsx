@@ -24,9 +24,11 @@ const th = 'px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide te
 const td = 'px-3 py-2 align-top';
 const num = `${td} text-right tabular-nums`;
 
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+
 export default async function AdminPage() {
 	await requireAdmin();
-	const now = Math.floor(Date.now() / 1000);
+	const now = nowSeconds();
 	const [overview, usage, charges, requests, clerk, appUsers] = await Promise.all([
 		getOverview(now),
 		getUsage(now),

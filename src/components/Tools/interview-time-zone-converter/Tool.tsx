@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { CopyButton, Field, Select, TextInput, ToolCard, downloadFile } from '../ui';
+import { useMemo, useState } from 'react';
+import { CopyButton, Field, Select, TextInput, ToolCard, downloadFile, useHydrated } from '../ui';
 import { allZones, browserZone, confirmationText, convert, filterZones, icsFile, isValidZone, todayIso, type Shown } from './logic';
 
 const SEARCH =
@@ -41,19 +41,17 @@ function Result({ title, s }: Readonly<{ title: string; s: Shown }>) {
 }
 
 export default function InterviewTimeZoneConverterTool() {
-	const [date, setDate] = useState('');
+	const hydrated = useHydrated();
+	const [dateInput, setDate] = useState<string | null>(null);
 	const [time, setTime] = useState('09:00');
 	const [minutes, setMinutes] = useState('30');
 	const [interviewerZone, setInterviewerZone] = useState('America/New_York');
-	const [yourZone, setYourZone] = useState('America/New_York');
-	const [zones, setZones] = useState(() => allZones([]));
+	const [yourZoneInput, setYourZone] = useState<string | null>(null);
 
-	// Read the browser zone and the full zone list after the first render, so the server and browser HTML match.
-	useEffect(() => {
-		setYourZone(browserZone());
-		setZones(allZones());
-		setDate(todayIso());
-	}, []);
+	// Read the browser zone, the full zone list, and today's date after hydration, so the server and browser HTML match.
+	const zones = useMemo(() => (hydrated ? allZones() : allZones([])), [hydrated]);
+	const date = dateInput ?? (hydrated ? todayIso() : '');
+	const yourZone = yourZoneInput ?? (hydrated ? browserZone() : 'America/New_York');
 
 	const zoneOptions = useMemo(() => {
 		const have = new Set(zones.map((z) => z.value));

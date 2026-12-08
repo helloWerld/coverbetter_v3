@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import FitScoreCard from '@/components/Fit/FitScoreCard';
 import type { FitResult } from '@/lib/fit';
@@ -59,8 +59,6 @@ export default function ResumeBuilder(props: Props) {
 	const [exporting, setExporting] = useState(false);
 	const [showJob, setShowJob] = useState(true);
 	const [leftOpen, setLeftOpen] = useState(true);
-	const lastSaved = useRef(saved);
-	lastSaved.current = saved;
 
 	const clean = useMemo(() => pruneRewrites(sel), [sel]);
 	const doc = useMemo(() => selectionToDoc(profile, clean), [profile, clean]);
